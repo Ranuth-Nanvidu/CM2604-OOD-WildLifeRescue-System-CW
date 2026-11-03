@@ -1,14 +1,16 @@
 package Model.Animal;
 
+import Exceptions.InvalidAnimalCountException;
+
 import java.util.List;
 
 public abstract class Animal {
     private final int count;
 
     // Protected so only subclasses can create animals
-    protected Animal(int count) {
+    protected Animal(int count) throws InvalidAnimalCountException {
         if(count < 1) {
-            throw new IllegalArgumentException("Number Of Animals Must Be At Least 1, But We Got " + count);
+            throw new InvalidAnimalCountException("Number Of Animals Must Be At Least 1, But We Got " + count);
         }
         this.count = count;
     }
