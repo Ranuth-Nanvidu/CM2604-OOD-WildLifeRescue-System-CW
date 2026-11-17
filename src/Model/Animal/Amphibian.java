@@ -45,11 +45,18 @@ public class Amphibian extends Animal {
 
     @Override
     public int getVulnerabilityScore() {
-        return atDehydrationRisk ? BASE_VULNERABILITY + DEHYDRATION_PENALTY : BASE_VULNERABILITY;
+        if(atDehydrationRisk) {
+            return BASE_VULNERABILITY + DEHYDRATION_PENALTY;
+        }
+        return BASE_VULNERABILITY;
     }
 
     @Override
     public String toString() {
-        return super.toString() + (atDehydrationRisk ? " (dehydration risk)" : "");
+        String dehydrationRisk = "";
+        if(atDehydrationRisk) {
+            dehydrationRisk = " (dehydration risk)";
+        }
+        return super.toString() + dehydrationRisk;
     }
 }
