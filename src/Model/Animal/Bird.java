@@ -52,7 +52,7 @@ public class Bird extends Animal {
     public String toString() {
         String grounded = "";
         if(flightCapable) {
-            grounded = "(grounded)";
+            grounded = " (grounded)";
         }
         return super.toString() + grounded;
     }
