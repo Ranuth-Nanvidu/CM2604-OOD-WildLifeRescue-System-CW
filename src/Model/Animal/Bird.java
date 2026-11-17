@@ -5,7 +5,6 @@ import java.util.List;
 
 // A bird involved in a rescue incident.
 public class Bird extends Animal {
-
     // Shared constants, instead of typing "BIRD" in several places
     public static final String CATEGORY = "BIRD";
     private static final List<String> REQUIRED_SKILLS = List.of("BIRD_HANDLING");

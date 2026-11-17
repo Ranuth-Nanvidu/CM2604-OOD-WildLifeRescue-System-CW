@@ -5,10 +5,9 @@ import Exceptions.InvalidAnimalCountException;
 import java.util.List;
 
 /**
- * A mammal involved in a rescue incident (e.g. dog, cat, monkey, squirrel).
+ * A mammal involved in a rescue incident (EX: dog, cat, monkey, squirrel).
  */
 public class Mammal extends Animal {
-
     public static final String CATEGORY = "MAMMAL";
     public static final String HANDLING_SKILL = "MAMMAL_HANDLING";
 
