@@ -62,6 +62,7 @@ public class TeamMember extends Person {
         return memberId.equals(((TeamMember) o).memberId);
     }
 
+    // Must agree with equals(): equal objects must have equal hash codes (needed by HashSet/HashMap).
     @Override
     public int hashCode() {
         return memberId.hashCode();
