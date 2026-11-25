@@ -2,15 +2,14 @@ package IO;
 
 import Exceptions.RescueSystemException;
 import Model.*;
-import Model.Animal.Animal;
-import Model.Animal.AnimalFactory;
+import Model.Animal.*;
+import Util.Constants;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -38,7 +37,6 @@ public class CsvParser {
 
     // ---- Column counts ----
     private static final int TEAM_COLUMNS = 9;
-    private static final int TEAM_COLUMNS_SHORT = 7;   // older format without workload and base location
     private static final int INCIDENT_COLUMNS = 17;
 
     // ---- Separators ----
@@ -59,7 +57,7 @@ public class CsvParser {
     // Builds a RescueTeam from one line of teams.csv.
     public static RescueTeam parseTeam(String line) {
         List<String> fields = splitLine(line);
-        if (fields.size() != TEAM_COLUMNS && fields.size() != TEAM_COLUMNS_SHORT) {
+        if (fields.size() != TEAM_COLUMNS) {
             throw new IllegalArgumentException("expected " + TEAM_COLUMNS + " columns but found "
                     + fields.size());
         }
@@ -70,13 +68,9 @@ public class CsvParser {
         String status = required(fields.get(5), "status").toUpperCase();
         int maxSimultaneous = parseInt(fields.get(6), "maxSimultaneous");
 
-        // The last two columns are optional, so files in the shorter format still load.
-        int currentWorkload = 0;
-        String baseLocation = null;
-        if (fields.size() == TEAM_COLUMNS) {
-            currentWorkload = fields.get(7).isBlank() ? 0 : parseInt(fields.get(7), "currentWorkload");
-            baseLocation = blankToNull(fields.get(8));
-        }
+        // A blank workload means the team has no incidents yet; a blank base location is allowed.
+        int currentWorkload = fields.get(7).isBlank() ? 0 : parseInt(fields.get(7), "currentWorkload");
+        String baseLocation = blankToNull(fields.get(8));
 
         for (String category : categories) {
             if (!AnimalFactory.isValidType(category)) {
@@ -93,7 +87,7 @@ public class CsvParser {
             List<TeamMember> members = parseMembers(fields.get(1));
             List<Equipment> equipment = parseEquipment(fields.get(4));
             return new RescueTeam(teamId, members, categories, skills, equipment,
-                    status, maxSimultaneous, currentWorkload, baseLocation);
+                    maxSimultaneous, status, currentWorkload, baseLocation);
         }
         catch (RescueSystemException e) {
             // The model rejected a value. Keep its message and its exception as the cause.
@@ -157,26 +151,27 @@ public class CsvParser {
                     "priorityScore and priorityLevel must both be given or both be blank");
         }
         Integer priorityScore = scoreText.isBlank() ? null : parseInt(scoreText, "priorityScore");
-        LocalDateTime reportedAt = reportedAtText.isBlank() ? null : parseTimestamp(reportedAtText);
+        // A blank time means "now", because RescueIncident needs a report time for sorting.
+        LocalDateTime reportedAt = reportedAtText.isBlank() ? LocalDateTime.now() : parseTimestamp(reportedAtText);
 
         try {
             List<Equipment> requirements = parseEquipment(fields.get(7));
             Reporter reporter = new Reporter(reporterName, reporterContact, reporterEmail, reporterIsStaff);
 
+            // reportedAt is final in RescueIncident, so it goes through the constructor.
             RescueIncident incident = new RescueIncident(incidentId, animalType, count, specialCondition,
-                    condition, location, immediateDanger, requirements, reporter);
+                    condition, location, immediateDanger, requirements, reporter, reportedAt);
 
             if (priorityScore != null) {
                 incident.setPriority(priorityScore, levelText);
             }
+            // Order matters: setStatus() refuses ASSIGNED / IN_PROGRESS / COMPLETED until a team is set,
+            // so the team is restored first. assignTeam() also sets the status to ASSIGNED.
+            if (assignedTeamId != null) {
+                incident.assignTeam(assignedTeamId);
+            }
             if (!status.isBlank()) {
                 incident.setStatus(status);
-            }
-            if (assignedTeamId != null) {
-                incident.setAssignedTeamId(assignedTeamId.toUpperCase());
-            }
-            if (reportedAt != null) {
-                incident.setReportedAt(reportedAt);
             }
             checkStatusMatchesTeam(incident);
             return incident;
@@ -273,5 +268,150 @@ public class CsvParser {
             return QUOTE + clean.replace("\"", "\"\"") + QUOTE;
         }
         return clean;
+    }
+
+    // ---- Private Helpers ----
+    private static String joinFields(String... values) {
+        StringBuilder row = new StringBuilder();
+        for (int i = 0; i < values.length; i++) {
+            if (i > 0) {
+                row.append(FIELD_SEPARATOR);
+            }
+            row.append(escape(values[i]));
+        }
+        return row.toString();
+    }
+
+    private static List<TeamMember> parseMembers(String field) throws RescueSystemException {
+        List<TeamMember> members = new ArrayList<>();
+        for (String item : splitList(field)) {
+            String[] parts = item.split(PART_SEPARATOR, -1);
+            if (parts.length != MEMBER_PARTS) {
+                throw new IllegalArgumentException("member '" + item
+                        + "' must be memberId:name:contactNumber:specialisation");
+            }
+            members.add(new TeamMember(parts[0].trim(), parts[1].trim(), parts[2].trim(), parts[3].trim()));
+        }
+        return members;
+    }
+
+    private static List<Equipment> parseEquipment(String field) throws RescueSystemException {
+        List<Equipment> equipment = new ArrayList<>();
+        for (String item : splitList(field)) {
+            String[] parts = item.split(PART_SEPARATOR, 2);
+            String name = parts[0].trim().toUpperCase();
+            String description = parts.length > 1 ? parts[1].trim() : "";
+            equipment.add(new Equipment(name, description));
+        }
+        return equipment;
+    }
+
+    private static String joinEquipment(Collection<Equipment> equipment) {
+        return equipment.stream()
+                .map(e -> e.getDescription() == null || e.getDescription().isBlank()
+                        ? e.getName()
+                        : e.getName() + PART_SEPARATOR + e.getDescription())
+                .collect(Collectors.joining(LIST_SEPARATOR));
+    }
+
+    private static Set<String> parseUpperCaseSet(String field) {
+        Set<String> values = new LinkedHashSet<>();
+        for (String item : splitList(field)) {
+            values.add(item.toUpperCase());
+        }
+        return values;
+    }
+
+    private static List<String> splitList(String field) {
+        List<String> items = new ArrayList<>();
+        if (field == null || field.isBlank()) {
+            return items;
+        }
+        for (String item : field.split(LIST_SEPARATOR)) {
+            if (!item.isBlank()) {
+                items.add(item.trim());
+            }
+        }
+        return items;
+    }
+
+    /**
+     * Each animal subclass stores its own special condition under a different name.
+     * This maps them back to the single true/false column that AnimalFactory.create(...) expects.
+     */
+    private static boolean hasSpecialCondition(Animal animal) {
+        if (animal instanceof Bird) {
+            return !((Bird) animal).isFlightCapable();        // true = grounded
+        }
+        if (animal instanceof Mammal) {
+            return ((Mammal) animal).hasDependentYoung();
+        }
+        if (animal instanceof Reptile) {
+            return ((Reptile) animal).isVenomous();
+        }
+        if (animal instanceof Amphibian) {
+            return ((Amphibian) animal).isAtDehydrationRisk();
+        }
+        return false;
+    }
+
+    // ASSIGNED and IN_PROGRESS incidents must say which team has them.
+    private static void checkStatusMatchesTeam(RescueIncident incident) {
+        String status = incident.getStatus();
+        boolean needsTeam = Constants.ASSIGNED.equals(status) || Constants.IN_PROGRESS.equals(status);
+        if (needsTeam && incident.getAssignedTeamId() == null) {
+            throw new IllegalArgumentException("status " + status + " requires an assignedTeamId");
+        }
+    }
+
+    private static String required(String value, String column) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(column + " is required");
+        }
+        return value.trim();
+    }
+
+    private static int parseInt(String value, String column) {
+        try {
+            return Integer.parseInt(value.trim());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(column + " must be a whole number but was '" + value + "'", e);
+        }
+    }
+
+    /**
+     * Stricter than Boolean.parseBoolean, which silently turns any typo into false.
+     * Accepts true/false, yes/no, y/n and 1/0 (any case). Blank gives the default.
+     */
+    private static boolean parseBoolean(String value, String column, boolean defaultValue) {
+        if (value == null || value.isBlank()) {
+            return defaultValue;
+        }
+        switch (value.trim().toUpperCase()) {
+            case "TRUE": case "YES": case "Y": case "1":
+                return true;
+            case "FALSE": case "NO": case "N": case "0":
+                return false;
+            default:
+                throw new IllegalArgumentException(column + " must be true or false but was '" + value + "'");
+        }
+    }
+
+    private static LocalDateTime parseTimestamp(String value) {
+        try {
+            return LocalDateTime.parse(value.trim(), TIMESTAMP_FORMAT);
+        } catch (DateTimeParseException e) {
+            // DateTimeParseException is not an IllegalArgumentException, so convert it.
+            throw new IllegalArgumentException("reportedAt must look like 2026-11-25T14:30:00 but was '"
+                    + value + "'", e);
+        }
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    private static String nullToBlank(String value) {
+        return value == null ? "" : value;
     }
 }
