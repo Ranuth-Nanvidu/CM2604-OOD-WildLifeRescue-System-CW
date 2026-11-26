@@ -50,7 +50,7 @@ public class Bird extends Animal {
     @Override
     public String toString() {
         String grounded = "";
-        if(flightCapable) {
+        if(!flightCapable) {
             grounded = " (grounded)";
         }
         return super.toString() + grounded;
