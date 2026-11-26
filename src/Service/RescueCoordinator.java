@@ -1,6 +1,9 @@
 package Service;
 
+import Exceptions.InvalidTeamException;
+import Exceptions.MissingEquipmentException;
 import Exceptions.RescueSystemException;
+import Exceptions.TeamUnavailableException;
 import Model.Equipment;
 import Model.Reporter;
 import Model.RescueIncident;
@@ -128,5 +131,152 @@ public class RescueCoordinator {
             }
         }
         return text.toString();
+    }
+
+    // ---- Assign Rescue Team ----
+    // Assigns a team chosen by the coordinator, then saves incidents and teams.
+    public void assignTeam(String incidentId, String teamId) throws RescueSystemException, IOException {
+        RescueIncident incident = incidentManager.getIncident(incidentId);
+        RescueTeam team = incidentManager.getTeam(teamId);
+
+        synchronized (incident) {
+            String status = incident.getStatus();
+            if (!Constants.REPORTED.equals(status) && !Constants.PENDING_ASSIGNMENT.equals(status)) {
+                throw new RescueSystemException("Incident " + incident.getIncidentId()
+                        + " cannot be assigned because its status is " + status + ".");
+            }
+
+            // Availability and workload
+            if (!Constants.AVAILABLE.equals(team.getStatus())) {
+                throw new TeamUnavailableException(team.getTeamId(), team.getStatus());
+            }
+            if (team.getCurrentWorkload() >= team.getMaxSimultaneous()) {
+                throw new TeamUnavailableException(team.getTeamId(), "at maximum workload ("
+                        + team.getCurrentWorkload() + "/" + team.getMaxSimultaneous() + ")");
+            }
+
+            // Animal type and skills
+            String category = incident.getAnimal().getCategory();
+            if (!team.canHandle(category)) {
+                throw new InvalidTeamException("Team " + team.getTeamId() + " does not handle " + category + ".");
+            }
+            List<String> missingSkills = teamMatcher.findMissingSkills(incident, team);
+            if (!missingSkills.isEmpty()) {
+                throw new InvalidTeamException("Team " + team.getTeamId()
+                        + " is missing required skills: " + String.join(", ", missingSkills));
+            }
+
+            // Equipment
+            List<String> missingEquipment = teamMatcher.findMissingEquipment(incident, team);
+            if (!missingEquipment.isEmpty()) {
+                throw new MissingEquipmentException(team.getTeamId(), missingEquipment);
+            }
+
+            // takeIncident() is synchronized and re-checks the limit, so if another thread
+            // took the team's last slot after the checks above, this throws instead of over-assigning.
+            team.takeIncident();
+            incident.assignTeam(team.getTeamId()); // records the team and sets status to ASSIGNED
+        }
+        saveAll();
+    }
+
+    // Assigns the best suitable team automatically.
+    public RescueTeam autoAssign(String incidentId) throws RescueSystemException, IOException {
+        List<RescueTeam> suitable = suggestTeams(incidentId);
+        if (suitable.isEmpty()) {
+            return null;
+        }
+        RescueTeam best = suitable.get(0);
+        assignTeam(incidentId, best.getTeamId());
+        return best;
+    }
+
+    // ---- Update Incident Status ----
+    // Moves an incident to a new status. COMPLETED, or PENDING_ASSIGNMENT after the team withdraws, frees up the team's slot.
+    public void updateStatus(String incidentId, String newStatus) throws RescueSystemException, IOException {
+        if (newStatus == null || newStatus.isBlank()) {
+            throw new RescueSystemException("New status is required.");
+        }
+        String target = newStatus.trim().toUpperCase();
+        if (!VALID_STATUSES.contains(target)) {
+            throw new RescueSystemException("Unknown incident status '" + newStatus
+                    + "'. Valid statuses are " + VALID_STATUSES + ".");
+        }
+
+        RescueIncident incident = incidentManager.getIncident(incidentId);
+        synchronized (incident) {
+            String current = incident.getStatus();
+            Set<String> allowed = ALLOWED_TRANSITIONS.getOrDefault(current, Set.of());
+
+            if (!allowed.contains(target)) {
+                String hint = Constants.ASSIGNED.equals(target) ? " Use 'Find & assign team' instead." : "";
+                throw new RescueSystemException("Cannot change incident " + incident.getIncidentId()
+                        + " from " + current + " to " + target + "." + hint);
+            }
+
+            boolean teamIsFreed = Constants.COMPLETED.equals(target)
+                    || (Constants.ASSIGNED.equals(current) && Constants.PENDING_ASSIGNMENT.equals(target));
+
+            if (teamIsFreed && incident.getAssignedTeamId() != null) {
+                RescueTeam team = incidentManager.getTeam(incident.getAssignedTeamId());
+                team.releaseIncident();
+            }
+            // setStatus(PENDING_ASSIGNMENT) clears the assigned team (team withdrew);
+            // a completed incident keeps its team for the report.
+            incident.setStatus(target);
+        }
+        saveAll();
+    }
+
+    // ---- Register Rescue Team ----
+    public void registerTeam(RescueTeam team) throws RescueSystemException, IOException {
+        incidentManager.addTeam(team);
+        fileManager.saveTeams(incidentManager.getAllTeams());
+    }
+
+    // Lets a team mark itself AVAILABLE or UNAVAILABLE.
+    public void updateTeamStatus(String teamId, String newStatus) throws RescueSystemException, IOException {
+        RescueTeam team = incidentManager.getTeam(teamId);
+        team.setStatus(newStatus);
+        fileManager.saveTeams(incidentManager.getAllTeams());
+    }
+
+    // ---- View Incident, Generate Rescue Report ----
+    public RescueIncident getIncident(String incidentId) throws RescueSystemException {
+        return incidentManager.getIncident(incidentId);
+    }
+
+    public List<RescueIncident> getAllIncidents() {
+        return incidentManager.getAllIncidents();
+    }
+
+    public List<RescueIncident> getPendingIncidents() {
+        return incidentManager.getPendingIncidents();
+    }
+
+    public List<RescueTeam> getAllTeams() {
+        return incidentManager.getAllTeams();
+    }
+
+    public String generateReport() throws IOException {
+        return fileManager.generateReport(incidentManager.getAllIncidents()).toString();
+    }
+
+    // Saves incidents and teams. Called after every change and on exit.
+    public void saveAll() throws IOException {
+        fileManager.saveIncidents(incidentManager.getAllIncidents());
+        fileManager.saveTeams(incidentManager.getAllTeams());
+    }
+
+    public IncidentManager getIncidentManager() {
+        return incidentManager;
+    }
+
+    public TeamMatcher getTeamMatcher() {
+        return teamMatcher;
+    }
+
+    public PriorityCalculator getPriorityCalculator() {
+        return priorityCalculator;
     }
 }
