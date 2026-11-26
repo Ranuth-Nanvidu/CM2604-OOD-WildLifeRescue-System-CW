@@ -27,7 +27,6 @@ import java.util.concurrent.Callable;
  * Steps: parse -> validate -> generate ID -> create incident -> assess priority -> store.
  */
 public class ReportProcessor implements Callable<RescueIncident> {
-
     // incoming_reports.csv has no ID or saved state: those are created by the system.
     public static final String INCOMING_HEADER =
             "animalType,count,specialCondition,condition,location,immediateDanger,"
@@ -120,7 +119,8 @@ public class ReportProcessor implements Callable<RescueIncident> {
     private static int parseCount(String value) {
         try {
             return Integer.parseInt(value.trim());
-        } catch (NumberFormatException e) {
+        }
+        catch (NumberFormatException e) {
             throw new IllegalArgumentException("count must be a whole number but was '" + value + "'");
         }
     }
