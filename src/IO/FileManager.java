@@ -35,9 +35,9 @@ public class FileManager {
     private static final Logger LOGGER = Logger.getLogger(FileManager.class.getName());
 
     // ---- Default locations (relative to the folder the program is run from) ----
-    public static final Path DEFAULT_TEAMS_FILE = Paths.get("data", "teams.csv");
-    public static final Path DEFAULT_INCIDENTS_FILE = Paths.get("data", "incidents.csv");
-    public static final Path DEFAULT_REPORTS_DIR = Paths.get("reports");
+    public static final Path DEFAULT_TEAMS_FILE = Paths.get("Data", "teams.csv");
+    public static final Path DEFAULT_INCIDENTS_FILE = Paths.get("Data", "incidents.csv");
+    public static final Path DEFAULT_REPORTS_DIR = Paths.get("Reports");
 
     private static final DateTimeFormatter REPORT_FILE_STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmmss");
     private static final String BYTE_ORDER_MARK = "﻿";    // added by Excel to some UTF-8 files
