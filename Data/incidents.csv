@@ -1,0 +1,11 @@
+incidentId,animalType,animalCount,specialCondition,condition,location,immediateDanger,specialRequirements,reporterName,reporterContact,reporterEmail,reporterIsStaff,priorityScore,priorityLevel,status,assignedTeamId,reportedAt
+INC-0001,BIRD,2,true,INJURED,"Galle Road, Colombo 03",true,LADDER,Saman Perera,0771239876,saman@mail.com,false,103,CRITICAL,ASSIGNED,T01,2026-11-20T09:15
+INC-0002,MAMMAL,1,true,TRAPPED,"Construction site, Dehiwala",false,CAGE_TRAP,Nadeesha Silva,0712223344,,false,61,HIGH,IN_PROGRESS,T02,2026-11-20T11:40
+INC-0003,AMPHIBIAN,3,true,DISPLACED,"Beira Lake, Colombo 02",false,WATER_TANK,Kavindu Rathnayake,0755566778,kavindu.r@mail.com,false,34,MEDIUM,ASSIGNED,T03,2026-11-21T08:05
+INC-0004,REPTILE,1,true,TRAPPED,"Rooftop garden, Bambalapitiya",true,SNAKE_HOOK,Anjali Herath,0703344556,anjali@wildrescue.lk,true,85,CRITICAL,COMPLETED,T01,2026-11-18T16:20
+INC-0005,MAMMAL,4,false,ABANDONED,"Viharamahadevi Park, Colombo 07",false,ANIMAL_CARRIER,Pradeep Kumara,0789988776,,false,44,MEDIUM,COMPLETED,T02,2026-11-19T10:00
+INC-0006,BIRD,1,false,DISPLACED,Independence Square,false,,Sachini Dias,0714455667,sachini@mail.com,false,24,LOW,PENDING_ASSIGNMENT,,2026-11-22T13:30
+INC-0007,REPTILE,2,false,INJURED,"Near Kelani River, Peliyagoda",false,,Lahiru Senanayake,0767788990,,true,,,REPORTED,,2026-11-23T07:45
+INC-0008,AMPHIBIAN,1,false,ABANDONED,"Diyawanna Oya walkway, Battaramulla",false,,Hiruni Abeysekara,0721122334,hiruni@mail.com,false,31,MEDIUM,COMPLETED,T03,2026-11-17T18:10
+INC-0009,MAMMAL,2,true,INJURED,"Baseline Road, Dehiwala",true,ANIMAL_CARRIER,Ishara Gunawardena,0778899001,ishara@mail.com,false,100,CRITICAL,ASSIGNED,T02,2026-11-27T13:09:42.683048700
+INC-0010,MAMMAL,2,true,INJURED,"Baseline Road, Dehiwala",true,ANIMAL_CARRIER,Ishara Gunawardena,0778899001,ishara@mail.com,false,100,CRITICAL,ASSIGNED,T02,2026-11-27T13:19:09.501906300

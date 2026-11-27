@@ -55,10 +55,10 @@ public class Reptile extends Animal {
 
     @Override
     public String toString() {
-        String vanomous = "";
+        String venomLabel = "";
         if(venomous) {
-            vanomous = " (venomous)";
+            venomLabel = " (venomous)";
         }
-        return super.toString() + venomous;
+        return super.toString() + venomLabel;
     }
 }

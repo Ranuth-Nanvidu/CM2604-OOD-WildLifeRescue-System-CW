@@ -1,0 +1,43 @@
+=============================================================================================================================
+ URBAN WILDLIFE RESCUE COORDINATION SYSTEM - RESCUE REPORT
+ Generated: 2026-11-27 13:19:09
+=============================================================================================================================
+
+SUMMARY
+  Total incidents             : 10
+  Completed                   : 3
+  Pending (not completed)     : 7
+    REPORTED                  : 1
+    PENDING_ASSIGNMENT        : 1
+    ASSIGNED                  : 4
+    IN_PROGRESS               : 1
+
+PENDING BY PRIORITY
+  CRITICAL                    : 3
+  HIGH                        : 1
+  MEDIUM                      : 1
+  LOW                         : 1
+  NOT ASSESSED                : 1
+
+-----------------------------------------------------------------------------------------------------------------------------
+COMPLETED INCIDENTS (3)
+-----------------------------------------------------------------------------------------------------------------------------
+ID         Animal                           Condition  Priority       Status              Team   Location
+INC-0004   REPTILE x1 (venomous)            TRAPPED    CRITICAL (85)  COMPLETED           T01    Rooftop garden, Bambalapitiya
+INC-0005   MAMMAL x4                        ABANDONED  MEDIUM (44)    COMPLETED           T02    Viharamahadevi Park, Colomb...
+INC-0008   AMPHIBIAN x1                     ABANDONED  MEDIUM (31)    COMPLETED           T03    Diyawanna Oya walkway, Batt...
+
+-----------------------------------------------------------------------------------------------------------------------------
+PENDING INCIDENTS (7), highest priority first
+-----------------------------------------------------------------------------------------------------------------------------
+ID         Animal                           Condition  Priority       Status              Team   Location
+INC-0001   BIRD x2 (grounded)               INJURED    CRITICAL (103) ASSIGNED            T01    Galle Road, Colombo 03
+INC-0009   MAMMAL x2 (with dependent young) INJURED    CRITICAL (100) ASSIGNED            T02    Baseline Road, Dehiwala
+INC-0010   MAMMAL x2 (with dependent young) INJURED    CRITICAL (100) ASSIGNED            T02    Baseline Road, Dehiwala
+INC-0002   MAMMAL x1 (with dependent young) TRAPPED    HIGH (61)      IN_PROGRESS         T02    Construction site, Dehiwala
+INC-0003   AMPHIBIAN x3 (dehydration risk)  DISPLACED  MEDIUM (34)    ASSIGNED            T03    Beira Lake, Colombo 02
+INC-0006   BIRD x1                          DISPLACED  LOW (24)       PENDING_ASSIGNMENT  -      Independence Square
+INC-0007   REPTILE x2                       INJURED    NOT ASSESSED   REPORTED            -      Near Kelani River, Peliyagoda
+
+=============================================================================================================================
+End of report

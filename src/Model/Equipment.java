@@ -20,10 +20,10 @@ public final class Equipment {
     public Equipment(String name, String description) throws RescueSystemException {
         this.name = normaliseName(name);
         if(description == null) {
-            this.description = description.trim();
+            this.description = "";
         }
         else {
-            this.description = "";
+            this.description = description.trim();
         }
     }
 

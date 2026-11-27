@@ -154,6 +154,14 @@ public class CsvParser {
         // A blank time means "now", because RescueIncident needs a report time for sorting.
         LocalDateTime reportedAt = reportedAtText.isBlank() ? LocalDateTime.now() : parseTimestamp(reportedAtText);
 
+        // A REPORTED / PENDING_ASSIGNMENT incident has no team yet. This must be checked here,
+        // because setStatus() would quietly clear the team instead of reporting the bad row.
+        boolean waitingForTeam = status.equals(Constants.REPORTED) || status.equals(Constants.PENDING_ASSIGNMENT);
+        if (waitingForTeam && assignedTeamId != null) {
+            throw new IllegalArgumentException("status " + status + " cannot have an assignedTeamId ("
+                    + assignedTeamId + ")");
+        }
+
         try {
             List<Equipment> requirements = parseEquipment(fields.get(7));
             Reporter reporter = new Reporter(reporterName, reporterContact, reporterEmail, reporterIsStaff);
