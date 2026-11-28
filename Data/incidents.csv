@@ -15,5 +15,16 @@ INC-0013,BIRD,2,true,INJURED,"Borella, Baseline Road flyover",false,LADDER;NET,I
 INC-0014,MAMMAL,1,false,DISPLACED,"Pita Kotte, near the Kotte market",false,CAGE_TRAP,Chathura Navaratne,0772020203,,false,22,LOW,PENDING_ASSIGNMENT,,2026-11-26T14:00
 INC-0015,AMPHIBIAN,3,false,TRAPPED,"Dehiwala, storm drain on Hill Street",false,WADERS,Sanduni Ranasinghe,0713030304,sanduni.r@gmail.com,false,44,MEDIUM,PENDING_ASSIGNMENT,,2026-11-26T15:25
 INC-0016,MAMMAL,2,true,INJURED,"Nawala, Nawala Road near the canal bridge",true,ANIMAL_CARRIER;FIRST_AID_KIT,Pubudu Weerakoon,0764040405,,false,100,CRITICAL,PENDING_ASSIGNMENT,,2026-11-26T16:10
-INC-0017,BIRD,1,false,ABANDONED,"Wellawatte, Station Road",false,,Aloka De Silva,0709012348,aloka@wildrescue.lk,true,,,REPORTED,,2026-11-26T18:30
-INC-0018,REPTILE,1,true,DISPLACED,"Kottawa, Pannipitiya Road bus stop",true,SNAKE_HOOK,Benjamin Wright,0785050506,rangana.h@gmail.com,false,,,REPORTED,,2026-11-26T19:45
+INC-0017,BIRD,1,false,ABANDONED,"Wellawatte, Station Road",false,,Aloka De Silva,0709012348,aloka@wildrescue.lk,true,54,HIGH,REPORTED,,2026-11-26T18:30
+INC-0018,REPTILE,1,true,DISPLACED,"Kottawa, Pannipitiya Road bus stop",true,SNAKE_HOOK,Benjamin Wright,0785050506,rangana.h@gmail.com,false,70,CRITICAL,REPORTED,,2026-11-26T19:45
+INC-0019,MAMMAL,5,true,TRAPPED,"Wijerama road, Colombo 7",true,NET,Ranuth Nanvidu,0701039993,ggranuthnanvidu@gmail.com,false,107,CRITICAL,COMPLETED,T09,2026-11-28T12:52:44.816485400
+INC-0020,MAMMAL,2,true,ABANDONED,"Wattala, behind the bus depot",false,ANIMAL_CARRIER,Ashan Perera,0712323232,,false,40,MEDIUM,REPORTED,,2026-11-28T12:58:06.418038200
+INC-0021,BIRD,1,true,INJURED,"Bambalapitiya, Duplication Road",true,ANIMAL_CARRIER,Amelia Scott,0771212121,nethmi.g@gmail.com,false,99,CRITICAL,REPORTED,,2026-11-28T12:58:06.418038200
+INC-0022,AMPHIBIAN,8,true,DISPLACED,"Kaduwela, Kandy Road after the rain",true,NET,Diego Santos,0754545454,,false,92,CRITICAL,REPORTED,,2026-11-28T12:58:06.419032900
+INC-0023,REPTILE,1,true,TRAPPED,"Kotahena, inside a parked lorry",true,SNAKE_HOOK;SNAKE_TONGS,Fathima Rizna,0763434343,rizna.f@yahoo.com,false,65,HIGH,REPORTED,,2026-11-28T12:58:06.419032900
+INC-0024,REPTILE,1,false,DISPLACED,"Moratuwa, university hostel garden",false,,Sajini Wickrama,0786767676,,false,20,LOW,REPORTED,,2026-11-28T12:58:06.421033900
+INC-0025,BIRD,3,false,DISPLACED,"Colombo 05, Havelock Town playground",false,NET,Kavindi Senanayake,0701234098,kavindi@wildrescue.lk,true,32,MEDIUM,REPORTED,,2026-11-28T12:58:06.421033900
+INC-0026,MAMMAL,1,false,TRAPPED,"Pettah, construction site near the market",true,CATCH_POLE,Dilshan Fernando,0725656565,dilshan.f@gmail.com,false,87,CRITICAL,REPORTED,,2026-11-28T12:58:06.421033900
+INC-0027,MAMMAL,4,true,INJURED,"Ja-Ela, beside the Dandugam Oya river",true,ANIMAL_CARRIER;FIRST_AID_KIT,Udari Peris,0758989898,,false,108,CRITICAL,REPORTED,,2026-11-28T12:58:06.421033900
+INC-0028,AMPHIBIAN,1,false,TRAPPED,"Thalawathugoda, garden well",false,WADERS,Chamara Bandara,0722233445,chamara@wildrescue.lk,true,36,MEDIUM,REPORTED,,2026-11-28T12:58:06.421033900
+INC-0029,BIRD,2,false,ABANDONED,"Dematagoda, railway station platform",false,,Ravindu Silva,0717878787,ravindu.s@gmail.com,false,38,MEDIUM,REPORTED,,2026-11-28T12:58:06.421033900
