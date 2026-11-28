@@ -1,0 +1,11 @@
+animalType,count,specialCondition,condition,location,immediateDanger,specialRequirements,reporterName,reporterContact,reporterEmail,reporterIsStaff
+BIRD,1,true,INJURED,"Bambalapitiya, Duplication Road",true,ANIMAL_CARRIER,Amelia Scott,0771212121,nethmi.g@gmail.com,false
+MAMMAL,2,true,ABANDONED,"Wattala, behind the bus depot",false,ANIMAL_CARRIER,Ashan Perera,0712323232,,false
+REPTILE,1,true,TRAPPED,"Kotahena, inside a parked lorry",true,SNAKE_HOOK;SNAKE_TONGS,Fathima Rizna,0763434343,rizna.f@yahoo.com,false
+AMPHIBIAN,8,true,DISPLACED,"Kaduwela, Kandy Road after the rain",true,NET,Diego Santos,0754545454,,false
+BIRD,3,false,DISPLACED,"Colombo 05, Havelock Town playground",false,NET,Kavindi Senanayake,0701234098,kavindi@wildrescue.lk,true
+MAMMAL,1,false,TRAPPED,"Pettah, construction site near the market",true,CATCH_POLE,Dilshan Fernando,0725656565,dilshan.f@gmail.com,false
+REPTILE,1,false,DISPLACED,"Moratuwa, university hostel garden",false,,Sajini Wickrama,0786767676,,false
+bird ,2,false,abandoned,"Dematagoda, railway station platform",false,,Ravindu Silva,0717878787,ravindu.s@gmail.com,false
+mammal,4,true,injured,"Ja-Ela, beside the Dandugam Oya river",true,ANIMAL_CARRIER;FIRST_AID_KIT,Udari Peris,0758989898,,false
+AMPHIBIAN,1,false,TRAPPED,"Thalawathugoda, garden well",false,WADERS,Chamara Bandara,0722233445,chamara@wildrescue.lk,true

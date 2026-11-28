@@ -1,1 +1,19 @@
 incidentId,animalType,animalCount,specialCondition,condition,location,immediateDanger,specialRequirements,reporterName,reporterContact,reporterEmail,reporterIsStaff,priorityScore,priorityLevel,status,assignedTeamId,reportedAt
+INC-0001,BIRD,1,true,INJURED,"Galle Road, Kollupitiya",true,ANIMAL_CARRIER,Daniel Novak,0771112223,saman.perera@gmail.com,false,99,CRITICAL,ASSIGNED,T01,2026-11-25T08:40
+INC-0002,REPTILE,1,true,TRAPPED,"Dehiwala Junction, near the canal",true,SNAKE_HOOK;SNAKE_TONGS,Nirosha Fonseka,0712223334,,false,65,HIGH,IN_PROGRESS,T02,2026-11-25T10:05
+INC-0003,REPTILE,1,false,TRAPPED,"Mount Lavinia, drain on Hotel Road",false,BITE_GLOVES,Ruwan Jayasinghe,0779876543,ruwan@wildrescue.lk,true,55,HIGH,ASSIGNED,T02,2026-11-25T13:20
+INC-0004,MAMMAL,3,true,ABANDONED,"Nugegoda, behind the public market",false,ANIMAL_CARRIER,Amali Wijeratne,0763334445,amali.w@yahoo.com,false,44,MEDIUM,IN_PROGRESS,T03,2026-11-24T16:45
+INC-0005,BIRD,4,false,DISPLACED,"Rajagiriya, Welikada junction trees",false,NET,Thilina Gamage,0754445556,,false,36,MEDIUM,ASSIGNED,T05,2026-11-26T07:30
+INC-0006,MAMMAL,1,false,TRAPPED,"Colombo 07, rooftop of an apartment on Ward Place",true,LADDER;CLIMBING_GEAR,Hiruni Peiris,0705556667,hiruni.peiris@gmail.com,false,87,CRITICAL,ASSIGNED,T06,2026-11-26T09:10
+INC-0007,AMPHIBIAN,6,true,DISPLACED,"Wellawatte, Marine Drive",true,NET,Janaka Ratnayake,0778901237,janaka@wildrescue.lk,true,72,CRITICAL,ASSIGNED,T09,2026-11-26T11:55
+INC-0008,BIRD,1,false,INJURED,"Viharamahadevi Park, Colombo 07",false,ANIMAL_CARRIER,Zoe Martin,0716667778,,false,44,MEDIUM,COMPLETED,T01,2026-11-18T09:15
+INC-0009,MAMMAL,2,false,TRAPPED,"Kirulapone, construction site off High Level Road",true,CATCH_POLE,Adam Schneider,0727778889,kamal.s@outlook.com,false,91,CRITICAL,COMPLETED,T03,2026-11-19T14:30
+INC-0010,REPTILE,1,false,DISPLACED,"Maharagama, garden of a private house",false,,Shirani Alwis,0788889990,,false,20,LOW,COMPLETED,T07,2026-11-20T18:05
+INC-0011,AMPHIBIAN,2,false,ABANDONED,"Battaramulla, Diyawanna walkway",false,,Nadeesha Herath,0719900112,nadeesha@wildrescue.lk,true,35,MEDIUM,COMPLETED,T05,2026-11-21T07:50
+INC-0012,REPTILE,1,true,INJURED,"Kelaniya, beside the Kelani River bank",true,SNAKE_HOOK,Mahinda Kulasekara,0759990001,,false,90,CRITICAL,PENDING_ASSIGNMENT,,2026-11-26T12:40
+INC-0013,BIRD,2,true,INJURED,"Borella, Baseline Road flyover",false,LADDER;NET,Iresha Madushani,0701010102,iresha.m@gmail.com,false,73,CRITICAL,PENDING_ASSIGNMENT,,2026-11-26T13:15
+INC-0014,MAMMAL,1,false,DISPLACED,"Pita Kotte, near the Kotte market",false,CAGE_TRAP,Chathura Navaratne,0772020203,,false,22,LOW,PENDING_ASSIGNMENT,,2026-11-26T14:00
+INC-0015,AMPHIBIAN,3,false,TRAPPED,"Dehiwala, storm drain on Hill Street",false,WADERS,Sanduni Ranasinghe,0713030304,sanduni.r@gmail.com,false,44,MEDIUM,PENDING_ASSIGNMENT,,2026-11-26T15:25
+INC-0016,MAMMAL,2,true,INJURED,"Nawala, Nawala Road near the canal bridge",true,ANIMAL_CARRIER;FIRST_AID_KIT,Pubudu Weerakoon,0764040405,,false,100,CRITICAL,PENDING_ASSIGNMENT,,2026-11-26T16:10
+INC-0017,BIRD,1,false,ABANDONED,"Wellawatte, Station Road",false,,Aloka De Silva,0709012348,aloka@wildrescue.lk,true,,,REPORTED,,2026-11-26T18:30
+INC-0018,REPTILE,1,true,DISPLACED,"Kottawa, Pannipitiya Road bus stop",true,SNAKE_HOOK,Benjamin Wright,0785050506,rangana.h@gmail.com,false,,,REPORTED,,2026-11-26T19:45
