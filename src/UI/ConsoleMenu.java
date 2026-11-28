@@ -1,6 +1,7 @@
 package UI;
 
 import Concurrency.ConcurrentTaskRunner;
+import Concurrency.ConcurrentTaskRunner.BatchResult;
 import Exceptions.InvalidTeamException;
 import Exceptions.RescueSystemException;
 import Model.*;
@@ -9,12 +10,11 @@ import Service.RescueCoordinator;
 import Util.Constants;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 /**
  * The console user interface: shows the menu, collects input and calls RescueCoordinator.
@@ -247,7 +247,8 @@ public class ConsoleMenu {
         System.out.println("Reporter        : " + reporter.getContactDetails() + " (" + reporter.getRole() + ")");
         System.out.println("Reported at     : " + incident.getReportedAt().withNano(0));
         System.out.println("Status          : " + incident.getStatus()
-                + (incident.getAssignedTeamId() == null ? "" : " - team " + incident.getAssignedTeamId()));
+                + (incident.getAssignedTeamId() == null ? "" : " - team " + incident.getAssignedTeamId())
+        );
         System.out.println("Priority        : " + coordinator.explainPriority(incident.getIncidentId()));
         System.out.println(LINE);
     }
@@ -383,5 +384,229 @@ public class ConsoleMenu {
         skills.add(RescueIncident.EXTRACTION_SKILL);
         skills.add(RescueIncident.FIRST_AID_SKILL);
         return new ArrayList<>(skills);
+    }
+
+    // ---- 7. Find & Assign Team ----
+    private void findAndAssignTeam() throws RescueSystemException, IOException {
+        List<RescueIncident> pending = coordinator.getPendingIncidents();
+        if (pending.isEmpty()) {
+            System.out.println("There are no pending incidents waiting for a team.");
+            return;
+        }
+        printIncidentTable("Pending incidents", pending);
+        RescueIncident incident = readIncident("Incident ID to assign");
+        assignTeamTo(incident);
+    }
+
+    /**
+     * Shows the suitable teams and lets the coordinator pick one.
+     * A team ID that is not in the list can also be typed, which lets the coordinator see exactly why it can't be used.
+     */
+    private void assignTeamTo(RescueIncident incident) throws RescueSystemException, IOException {
+        if (!incident.isPending()) {
+            System.out.println(incident.getIncidentId() + " is already " + incident.getStatus()
+                    + " and cannot be assigned again.");
+            return;
+        }
+
+        List<RescueTeam> suitable = coordinator.suggestTeams(incident.getIncidentId());
+        if (suitable.isEmpty()) {
+            System.out.println(coordinator.explainNoMatch(incident.getIncidentId()));
+            System.out.println(incident.getIncidentId() + " stays " + incident.getStatus() + ".");
+            return;
+        }
+
+        System.out.println("Suitable teams for " + incident.getIncidentId() + " (best first):");
+        for (int i = 0; i < suitable.size(); i++) {
+            RescueTeam team = suitable.get(i);
+            System.out.println("  " + (i + 1) + ". " + team.getTeamId() + " - workload "
+                    + team.getCurrentWorkload() + "/" + team.getMaxSimultaneous()
+                    + (team.getBaseLocation().isEmpty() ? "" : ", base " + team.getBaseLocation())
+                    + ", " + team.getContactDetails()
+            );
+        }
+
+        String answer = input.readNonBlank("Choose 1-" + suitable.size()
+                + ", type another team ID, or 0 to leave it unassigned: "
+        );
+        if (answer.equals("0")) {
+            System.out.println(incident.getIncidentId() + " left as " + incident.getStatus() + ".");
+            return;
+        }
+
+        String teamId = answer;
+        try {
+            int number = Integer.parseInt(answer);
+            if (number >= 1 && number <= suitable.size()) {
+                teamId = suitable.get(number - 1).getTeamId();
+            }
+        }
+        catch (NumberFormatException e) {
+            // not a list number, so treat it as a team ID
+        }
+
+        coordinator.assignTeam(incident.getIncidentId(), teamId);
+        System.out.println("Team " + teamId.toUpperCase() + " assigned to " + incident.getIncidentId() + ".");
+    }
+
+    // ---- 8-9. Status Updates ----
+    private void updateIncidentStatus() throws RescueSystemException, IOException {
+        RescueIncident incident = readIncident("Incident ID");
+        System.out.println(incident);
+        System.out.println("New status (PENDING_ASSIGNMENT = the team has withdrawn):");
+        String status = input.readChoice("Choose status: ", STATUS_CHOICES);
+        coordinator.updateStatus(incident.getIncidentId(), status);
+        System.out.println(incident.getIncidentId() + " is now " + incident.getStatus() + ".");
+    }
+
+    private void updateTeamStatus() throws RescueSystemException, IOException {
+        viewTeams();
+        if (coordinator.getAllTeams().isEmpty()) {
+            return;
+        }
+        RescueTeam team = readTeam("Team ID");
+        System.out.println("New status for " + team.getTeamId() + ":");
+        String status = input.readChoice("Choose status: ", TEAM_STATUS_CHOICES);
+        coordinator.updateTeamStatus(team.getTeamId(), status);
+        System.out.println("Team " + team.getTeamId() + " is now " + team.getStatus() + ".");
+    }
+
+    // ---- 10-12. Concurrent Jobs ----
+    private void processBatchReports() throws RescueSystemException, IOException {
+        String pathText = input.readOptional("Reports file [" + DEFAULT_INCOMING_REPORTS + "]: ",
+                DEFAULT_INCOMING_REPORTS.toString());
+        Path file = Paths.get(pathText);
+        if (!Files.isRegularFile(file)) {
+            throw new RescueSystemException("File not found: " + file.toAbsolutePath());
+        }
+
+        BatchResult<RescueIncident> result = taskRunner.processIncomingReports(file);
+        printFailures(result);
+        if (result.getSuccessCount() > 0) {
+            coordinator.saveAll(); // the worker threads don't save; save once for the whole batch
+            System.out.println(result.getSuccessCount() + " new incident(s) saved.");
+        }
+    }
+
+    private void searchTeamsForPending() throws RescueSystemException {
+        Map<RescueIncident, List<RescueTeam>> results = taskRunner.searchTeamsForPendingIncidents();
+        if (results.isEmpty()) {
+            System.out.println("There are no pending incidents.");
+            return;
+        }
+        System.out.println();
+        System.out.println("Results (nothing has been assigned; use option 7 to assign):");
+        for (Map.Entry<RescueIncident, List<RescueTeam>> entry : results.entrySet()) {
+            List<String> ids = new ArrayList<>();
+            for (RescueTeam team : entry.getValue()) {
+                ids.add(team.getTeamId());
+            }
+            RescueIncident incident = entry.getKey();
+            System.out.println("  " + incident.getIncidentId() + " [" + incident.getPriorityLevel() + "] -> "
+                    + (ids.isEmpty() ? "no suitable team" : String.join(", ", ids)));
+        }
+    }
+
+    private void recalculatePriorities() throws RescueSystemException, IOException {
+        BatchResult<RescueIncident> result = taskRunner.assessAllPriorities();
+        printFailures(result);
+        coordinator.saveAll();
+    }
+
+    private void printFailures(BatchResult<?> result) {
+        for (String failure : result.getFailures()) {
+            input.printError(failure);
+        }
+    }
+
+    // ---- 13. Report ----
+    private void generateReport() throws IOException {
+        Path report = Paths.get(coordinator.generateReport());
+        System.out.println(new String(Files.readAllBytes(report), StandardCharsets.UTF_8));
+        System.out.println("Report saved to " + report.toAbsolutePath());
+    }
+
+    // ---- 0. Exit ----
+    // Returns true if it is OK to exit.
+    private boolean saveAndExit() {
+        try {
+            coordinator.saveAll();
+            System.out.println("All data saved. Goodbye!");
+            return true;
+        }
+        catch (IOException e) {
+            System.out.println("FILE ERROR: could not save (" + e.getMessage() + ").");
+            return input.readYesNo("Exit anyway and lose unsaved changes?", false);
+        }
+    }
+
+    private void saveQuietly() {
+        try {
+            coordinator.saveAll();
+            System.out.println("All data saved.");
+        }
+        catch (IOException e) {
+            System.out.println("FILE ERROR: could not save (" + e.getMessage() + ").");
+        }
+    }
+
+    // ---- Helpers ----
+    // Accepts "INC-0001", "inc-1" or just "1", and re-prompts until the incident exists. Enter cancels.
+    private RescueIncident readIncident(String label) throws RescueSystemException {
+        if (coordinator.getAllIncidents().isEmpty()) {
+            throw new RescueSystemException("There are no incidents yet.");
+        }
+        while (true) {
+            String text = input.readLine(label + " (Enter to cancel): ");
+            if (text.isEmpty()) {
+                throw new CancelledException();
+            }
+            try {
+                return coordinator.getIncident(toIncidentId(text));
+            }
+            catch (RescueSystemException e) {
+                input.printError(e.getMessage());
+            }
+        }
+    }
+
+    // Re-prompts until the team exists. Enter cancels.
+    private RescueTeam readTeam(String label) throws RescueSystemException {
+        while (true) {
+            String text = input.readLine(label + " (Enter to cancel): ");
+            if (text.isEmpty()) {
+                throw new CancelledException();
+            }
+            try {
+                return coordinator.getIncidentManager().getTeam(text);
+            }
+            catch (RescueSystemException e) {
+                input.printError(e.getMessage());
+            }
+        }
+    }
+
+    private static String toIncidentId(String text) {
+        String cleaned = text.trim().toUpperCase();
+        String digits = cleaned.startsWith("INC-") ? cleaned.substring(4) : cleaned;
+        if (!digits.isEmpty() && digits.chars().allMatch(Character::isDigit) && digits.length() <= 9) {
+            return String.format("INC-%04d", Integer.parseInt(digits));
+        }
+        return cleaned;
+    }
+
+    private static String listOrNone(List<?> items) {
+        if (items.isEmpty()) {
+            return "none";
+        }
+        List<String> names = new ArrayList<>();
+        for (Object item : items) {
+            names.add(item.toString());
+        }
+        return String.join(", ", names);
+    }
+
+    private static String shorten(String text, int max) {
+        return text.length() <= max ? text : text.substring(0, max - 3) + "...";
     }
 }
