@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.function.Function;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 /**
@@ -32,15 +30,13 @@ import java.util.stream.Collectors;
  */
 
 public class FileManager {
-    private static final Logger LOGGER = Logger.getLogger(FileManager.class.getName());
-
     // ---- Default locations (relative to the folder the program is run from) ----
     public static final Path DEFAULT_TEAMS_FILE = Paths.get("Data", "teams.csv");
     public static final Path DEFAULT_INCIDENTS_FILE = Paths.get("Data", "incidents.csv");
     public static final Path DEFAULT_REPORTS_DIR = Paths.get("Reports");
 
     private static final DateTimeFormatter REPORT_FILE_STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmmss");
-    private static final String BYTE_ORDER_MARK = "﻿";    // added by Excel to some UTF-8 files
+    private static final String BYTE_ORDER_MARK = "\uFEFF";    // added by Excel to some UTF-8 files
     private static final String COMMENT_PREFIX = "#";
 
     private final Path teamsFile;
@@ -102,6 +98,7 @@ public class FileManager {
         String fileName = file.getFileName().toString();
 
         // try-with-resources: the reader is closed even if reading fails part-way.
+        // An IOException is passed up so the caller decides what to tell the user.
         try (BufferedReader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
             String line;
             int lineNumber = 0;
@@ -130,18 +127,11 @@ public class FileManager {
                 catch (IllegalArgumentException e) {
                     String message = fileName + " line " + lineNumber + " skipped: " + e.getMessage();
                     warnings.add(message);
-                    LOGGER.warning(message);
                 }
             }
         }
-        catch (IOException e) {
-            LOGGER.severe("Could not read " + file.toAbsolutePath() + ": " + e);
-            throw e; // let the caller decide what to tell the user
-        }
 
         lastLoadWarnings = List.copyOf(warnings);
-        LOGGER.info("Loaded " + loaded.size() + " " + kind + "(s) from " + fileName
-                + ", skipped " + warnings.size() + " row(s)");
         return loaded;
     }
 
@@ -168,7 +158,6 @@ public class FileManager {
                 .collect(Collectors.toList()));
 
         writeSafely(teamsFile, lines);
-        LOGGER.info("Saved " + teams.size() + " team(s) to " + teamsFile);
     }
 
     // Saves every incident (including priority, status and assigned team) to incidents.csv.
@@ -182,7 +171,6 @@ public class FileManager {
                 .collect(Collectors.toList()));
 
         writeSafely(incidentsFile, lines);
-        LOGGER.info("Saved " + incidents.size() + " incident(s) to " + incidentsFile);
     }
 
     // ---- Report ----
@@ -195,8 +183,6 @@ public class FileManager {
         Files.createDirectories(reportsDir);           // in case it was deleted while running
         Path reportFile = reportsDir.resolve("rescue_report_" + now.format(REPORT_FILE_STAMP) + ".txt");
         writeSafely(reportFile, content.lines().collect(Collectors.toList()));
-
-        LOGGER.info("Report written to " + reportFile.toAbsolutePath());
         return reportFile;
     }
 
@@ -227,10 +213,7 @@ public class FileManager {
                 Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
             }
         }
-        catch (IOException e) {
-            LOGGER.severe("Could not write " + target.toAbsolutePath() + ": " + e);
-            throw e;
-        }
+        // An IOException is passed up to the caller, which tells the user.
         finally {
             deleteQuietly(temp); // does nothing if the move already succeeded
         }
@@ -242,7 +225,6 @@ public class FileManager {
         }
         catch (IOException e) {
             // Not worth failing the save over; only a leftover .tmp file remains.
-            LOGGER.log(Level.WARNING, "Could not delete temporary file " + temp, e);
         }
     }
 

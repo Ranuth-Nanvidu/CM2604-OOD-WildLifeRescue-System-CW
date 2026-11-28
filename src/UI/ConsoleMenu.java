@@ -172,7 +172,7 @@ public class ConsoleMenu {
         boolean immediateDanger = input.readYesNo("Is the animal in immediate danger?");
 
         List<Equipment> requirements = input.readList(
-                "Special equipment needed, comma separated (e.g. ladder, animal carrier) or Enter for none: ",
+                "Special equipment needed, comma separated (EX: ladder, animal carrier) or Enter for none: ",
                 true, Equipment::new);
 
         Reporter reporter = readReporter();
@@ -212,7 +212,7 @@ public class ConsoleMenu {
         while (true) {
             boolean staff = input.readYesNo("  Is the reporter a staff member?", false);
             String name = input.readNonBlank("  Name: ");
-            String contact = input.readNonBlank("  Contact number (e.g. 0771234567): ");
+            String contact = input.readNonBlank("  Contact number (EX: 0771234567): ");
             String email = input.readOptional("  Email (Enter to skip): ", "");
             try {
                 return new Reporter(name, contact, email, staff);
@@ -233,7 +233,7 @@ public class ConsoleMenu {
     }
 
     private void viewIncidentDetails() throws RescueSystemException {
-        RescueIncident incident = readIncident("Incident ID, e.g. INC-0001 or just 1");
+        RescueIncident incident = readIncident("Incident ID, EX: INC-0001 or just 1");
         Reporter reporter = incident.getReporter();
 
         System.out.println(LINE);
@@ -304,7 +304,7 @@ public class ConsoleMenu {
     private void registerTeam() throws RescueSystemException, IOException {
         System.out.println("--- Register a rescue team ---");
 
-        String teamId = input.readValidated("Team ID (e.g. T05): ", text -> {
+        String teamId = input.readValidated("Team ID (EX: T05): ", text -> {
             if (text.isBlank()) {
                 throw new InvalidTeamException("Team ID cannot be blank.");
             }
@@ -337,11 +337,11 @@ public class ConsoleMenu {
                 text -> text.trim().toUpperCase().replaceAll("[\\s-]+", "_"));
 
         List<Equipment> equipment = input.readList(
-                "Equipment, comma separated (e.g. ladder, net, animal carrier) or Enter for none: ",
+                "Equipment, comma separated (EX: ladder, net, animal carrier) or Enter for none: ",
                 true, Equipment::new);
 
         int maxSimultaneous = input.readInt("Maximum simultaneous incidents: ", 1, 20);
-        String baseLocation = input.readOptional("Base location, e.g. Colombo 07 (Enter to skip): ", "");
+        String baseLocation = input.readOptional("Base location, EX: Colombo 07 (Enter to skip): ", "");
 
         // The constructor runs the final checks (InvalidTeamException is caught by handleOption).
         RescueTeam team = new RescueTeam(teamId, members, categories, skills, equipment,
@@ -352,14 +352,14 @@ public class ConsoleMenu {
 
     private TeamMember readTeamMember(Set<String> usedIds) {
         while (true) {
-            String memberId = input.readNonBlank("  Member ID (e.g. M01): ");
+            String memberId = input.readNonBlank("  Member ID (EX: M01): ");
             if (usedIds.contains(memberId.trim().toUpperCase())) {
                 input.printError("Member ID " + memberId.trim().toUpperCase() + " is already in this team.");
                 continue;
             }
             String name = input.readNonBlank("  Name: ");
             String contact = input.readNonBlank("  Contact number: ");
-            String specialisation = input.readOptional("  Specialisation (e.g. vet nurse, climber) or Enter for "
+            String specialisation = input.readOptional("  Specialisation (EX: vet nurse, climber) or Enter for "
                     + TeamMember.DEFAULT_SPECIALISATION + ": ", "");
             try {
                 return new TeamMember(memberId, name, contact, specialisation);
