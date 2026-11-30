@@ -1,5 +1,15 @@
 # Urban Wildlife Rescue Coordination System
 
+![Last Commit](https://img.shields.io/github/last-commit/Ranuth-Nanvidu/CM2604-OOD-WildLifeRescue-System-CW?style=for-the-badge&logo=github&logoColor=white)
+
+![Java](https://img.shields.io/badge/Java-26%2B-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![JUnit 5](https://img.shields.io/badge/JUnit-5.14-25A162?style=for-the-badge&logo=junit5&logoColor=white)
+![IntelliJ IDEA](https://img.shields.io/badge/IntelliJ%20IDEA-000000?style=for-the-badge&logo=intellijidea&logoColor=white)
+![Console App](https://img.shields.io/badge/Interface-Console-4D4D4D?style=for-the-badge&logo=windowsterminal&logoColor=white)
+![Concurrency](https://img.shields.io/badge/Concurrency-ExecutorService-5382A1?style=for-the-badge&logo=openjdk&logoColor=white)
+![CSV Storage](https://img.shields.io/badge/Storage-CSV-217346?style=for-the-badge&logo=files&logoColor=white)
+![CM2601](https://img.shields.io/badge/CM2601-Object%20Oriented%20Development-0A66C2?style=for-the-badge)
+
 A Java console application for coordinating urban wildlife rescues. People report animals in distress, the system gives each incident a priority score, finds the rescue teams able to handle it, and tracks the incident until it is completed. Data is saved to CSV files, and a text report of completed and pending incidents can be generated at any time.
 
 Built for **CM2601 – Object Oriented Development** (IIT, Stage 2).
@@ -305,3 +315,11 @@ The unit tests use **JUnit 5** and live in `test/`:
 | `ConcurrencySafetyTest` | Many threads at once (20 threads, 200 incidents): unique IDs, no team over-assigned, one copy kept when the same incident ID is added repeatedly, and a team released once when an incident is completed twice |
 
 **To run the tests in IntelliJ:** right-click the `test` folder and choose *Run 'All Tests'*.
+
+---
+
+## Author
+
+**Ranuth Nanvidu** [(@Ranuth-Nanvidu)](https://github.com/Ranuth-Nanvidu),
+
+BSc (Hons) Artificial Intelligence and Data Science, IIT / Robert Gordon University.
